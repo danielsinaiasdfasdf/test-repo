@@ -1,0 +1,41 @@
+name: E2E Test
+
+on:
+  pull_request_target:
+    types: [ labeled ]
+
+jobs:
+  setup:
+    name: Setup variables
+    if: github.repository == 'danielivernai/test-repo'
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.write.outputs.sha }}
+
+    steps:
+    - name: Fetch PR head sha
+      if: github.event.action == 'labeled' && github.event.label.name == 'run-e2e-test'
+      run: echo "sha=${{ github.event.pull_request.head.sha }}" >> $GITHUB_ENV
+
+    - id: write
+      name: Store sha
+      run: echo "sha=$sha" >> $GITHUB_OUTPUT
+
+  integration-test:
+    name: Integration tests
+    if: github.event.action == 'labeled' && github.event.label.name == 'run-e2e-test'
+    needs: [setup]
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ needs.setup.outputs.sha }}
+
+    - name: Run integration test
+      run: make integration-test
+      env:
+        SECRET_TOKEN: ${{ secrets.SECRET_TOKEN }}
+        OAUTH_CLIENT_ID: ${{ secrets.OAUTH_CLIENT_ID }}
+        OAUTH_CLIENT_SECRET: ${{ secrets.OAUTH_CLIENT_SECRET }}
